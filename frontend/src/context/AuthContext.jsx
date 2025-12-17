@@ -24,8 +24,9 @@ export const AuthProvider = ({ children }) => {
     // For now, we trust the token in storage until 401 happens
 
     const login = async (email, password) => {
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         try {
-            const response = await axios.post("http://localhost:5050/api/auth/login", {
+            const response = await axios.post(`${API_URL}/api/auth/login`, {
                 email,
                 password,
             });
@@ -42,12 +43,14 @@ export const AuthProvider = ({ children }) => {
         }
     };
 
-    const register = async (name, email, password) => {
+    const register = async (name, email, password, role) => {
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         try {
-            const response = await axios.post("http://localhost:5050/api/auth/register", {
+            const response = await axios.post(`${API_URL}/api/auth/register`, {
                 name,
                 email,
                 password,
+                role
             });
 
             const { token: newToken, ...userData } = response.data;

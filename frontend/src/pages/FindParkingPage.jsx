@@ -17,7 +17,9 @@ const FindParkingPage = () => {
 
     // Socket.io Connection
     useEffect(() => {
-        const socket = io("http://localhost:5050");
+        // Socket.io connection
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
+        const socket = io(API_URL);
 
         socket.on("connect", () => {
             console.log("Connected to Real-time Server");
@@ -39,8 +41,9 @@ const FindParkingPage = () => {
     // Fetch initial lots
     useEffect(() => {
         const fetchLots = async () => {
+            const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
             try {
-                const { data } = await axios.get("http://localhost:5050/api/parking");
+                const { data } = await axios.get(`${API_URL}/api/parking`);
                 setParkingLots(data);
                 setFilteredLots(data);
 

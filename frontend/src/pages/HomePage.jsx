@@ -8,12 +8,19 @@ const HomePage = () => {
     const { user } = useContext(AuthContext);
     const [stats, setStats] = useState(null);
 
-    const fetchStats = () => {
-        axios.get("http://localhost:5050/api/bookings/stats", {
-            headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
-        })
-            .then(res => setStats(res.data))
-            .catch(err => console.error("Failed to fetch stats", err));
+    // Define API_URL once at the component level or within the useEffect where it's used.
+    // For socket.io and axios, it's better to define it once.
+    const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
+
+    const fetchStats = async () => {
+        try {
+            const { data } = await axios.get(`${API_URL}/api/bookings/stats`, {
+                headers: { Authorization: `Bearer ${user.token}` }
+            });
+            setStats(data);
+        } catch (err) {
+            console.error("Failed to fetch stats", err);
+        }
     };
 
     useEffect(() => {
@@ -21,7 +28,7 @@ const HomePage = () => {
             fetchStats();
 
             // Real-time listener
-            const socket = io("http://localhost:5050");
+            const socket = io(API_URL);
             socket.on("stats_update", (data) => {
                 if (data.userId === user._id) {
                     console.log("Stats update received!");

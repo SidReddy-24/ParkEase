@@ -15,9 +15,12 @@ const DashboardPage = () => {
     const [reviewBooking, setReviewBooking] = useState(null);
 
     useEffect(() => {
-        const fetchBookings = async () => {
+        const fetchMyBookings = async () => {
+            const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
             try {
-                const { data } = await axios.get("http://localhost:5050/api/bookings/my");
+                const { data } = await axios.get(`${API_URL}/api/bookings/my`, {
+                    headers: { Authorization: `Bearer ${user.token}` }
+                });
                 setBookings(data);
             } catch (error) {
                 console.error("Failed to fetch bookings", error);

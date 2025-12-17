@@ -17,10 +17,11 @@ const AdminPage = () => {
     }, [activeTab]);
 
     const fetchLots = async () => {
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         setLoading(true);
         try {
-            const { data } = await axios.get("http://localhost:5050/api/parking/my-lots", {
-                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` } // Ensure token is sent
+            const { data } = await axios.get(`${API_URL}/api/parking/my-lots`, {
+                headers: { Authorization: `Bearer ${user.token}` } // Ensure token is sent
             });
             setLots(data);
         } catch (err) {
@@ -31,10 +32,11 @@ const AdminPage = () => {
     };
 
     const fetchBookings = async () => {
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         setLoading(true);
         try {
-            const { data } = await axios.get("http://localhost:5050/api/bookings/my-lot-bookings", {
-                headers: { Authorization: `Bearer ${localStorage.getItem("token")}` }
+            const { data } = await axios.get(`${API_URL}/api/bookings/my-lot-bookings`, {
+                headers: { Authorization: `Bearer ${user.token}` }
             });
             setBookings(data);
         } catch (err) {
@@ -44,13 +46,17 @@ const AdminPage = () => {
         }
     };
 
-    const handleDeleteLot = async (id) => {
-        if (!window.confirm("Are you sure you want to delete this lot?")) return;
-        try {
-            await axios.delete(`http://localhost:5050/api/parking/${id}`);
-            setLots(lots.filter(l => l._id !== id));
-        } catch (err) {
-            alert(err.response?.data?.message || "Delete failed");
+    const handleDelete = async (id) => {
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
+        if (window.confirm("Are you sure you want to delete this parking lot?")) {
+            try {
+                await axios.delete(`${API_URL}/api/parking/${id}`, {
+                    headers: { Authorization: `Bearer ${user.token}` }
+                });
+                setLots(lots.filter(l => l._id !== id));
+            } catch (err) {
+                alert(err.response?.data?.message || "Delete failed");
+            }
         }
     };
 

@@ -23,6 +23,8 @@ const CreateLotModal = ({ onClose, onSuccess }) => {
         setLoading(true);
         setError("");
 
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
+
         try {
             const payload = {
                 ...formData,
@@ -35,7 +37,9 @@ const CreateLotModal = ({ onClose, onSuccess }) => {
                 }
             };
 
-            const { data } = await axios.post("http://localhost:5050/api/parking", payload);
+            const { data } = await axios.post(`${API_URL}/api/parking`, payload, {
+                headers: { Authorization: `Bearer ${user.token}` }
+            });
             onSuccess(data);
         } catch (err) {
             setError(err.response?.data?.message || "Failed to create lot");

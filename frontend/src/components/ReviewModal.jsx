@@ -12,8 +12,9 @@ const ReviewModal = ({ booking, onClose, onSuccess }) => {
         setLoading(true);
         setError("");
 
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         try {
-            await axios.post("http://localhost:5050/api/reviews", {
+            await axios.post(`${API_URL}/api/reviews`, {
                 parkingLotId: booking.parkingLot._id || booking.parkingLot, // Handle populated vs unpopulated
                 rating: Number(rating),
                 comment

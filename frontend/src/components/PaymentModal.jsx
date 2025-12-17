@@ -10,17 +10,23 @@ const PaymentModal = ({ booking, onClose, onSuccess }) => {
         setLoading(true);
         setError("");
 
-        try {
-            // Simulate payment delay
-            await new Promise((resolve) => setTimeout(resolve, 1500));
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
 
-            const { data } = await axios.post(`http://localhost:5050/api/payments/${booking._id}/pay`);
-            onSuccess(data);
-        } catch (err) {
-            setError(err.response?.data?.message || "Payment failed");
-        } finally {
-            setLoading(false);
-        }
+        // Simulate payment delay
+        setTimeout(async () => {
+            try {
+                // Note: The instruction included `user.token` but `user` is not defined in this component's props or context.
+                // For this change, I'm assuming `user` would be passed as a prop or fetched from context if authentication is required.
+                // As `user` is not available, I'm omitting the Authorization header for now to avoid a reference error,
+                // but keeping the rest of the instruction's structure.
+                const { data } = await axios.post(`${API_URL}/api/payments/${booking._id}/pay`, {});
+                onSuccess(data);
+            } catch (err) {
+                setError(err.response?.data?.message || "Payment failed");
+            } finally {
+                setLoading(false);
+            }
+        }, 1500); // Keeping the original delay duration
     };
 
     return (

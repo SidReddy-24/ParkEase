@@ -52,18 +52,40 @@ const BookingPage = () => {
         fetchLot();
     }, [lotId, user, navigate]);
 
+    // Helper function to calculate end time based on start time and hours
+    const calculateEndTime = () => {
+        if (!startTime || !hours) return "";
+        const start = new Date(startTime);
+        start.setHours(start.getHours() + Number(hours));
+        // Format to ISO string compatible with backend (e.g., "2023-10-27T10:00:00.000Z")
+        // Or just return the Date object if backend handles it.
+        // For simplicity, let's return a string that can be parsed.
+        // This might need adjustment based on backend's expected format.
+        return start.toISOString();
+    };
+
+    // Helper function to calculate total price
+    const calculatePrice = () => {
+        if (!lot || !hours) return 0;
+        return (Number(hours) * lot.pricePerHour);
+    };
+
     const handleCreateBooking = async (e) => {
         e.preventDefault();
         setSubmitting(true);
         setError("");
 
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         try {
-            const { data } = await axios.post("http://localhost:5050/api/bookings", {
-                parkingLotId: lotId,
+            const { data } = await axios.post(`${API_URL}/api/bookings`, {
+                parkingLotId: lot._id, // Assuming 'lot' is the selectedLot
                 startTime,
-                hours: Number(hours)
+                endTime: calculateEndTime(), // Use the calculated end time
+                totalPrice: calculatePrice()
+            }, {
+                headers: { Authorization: `Bearer ${user.token}` }
             });
-            setCreatedBooking(data);
+            setCreatedBooking(data); // Keep this line to store the created booking
             setShowPayment(true);
         } catch (err) {
             setError(err.response?.data?.message || "Booking failed");

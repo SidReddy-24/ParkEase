@@ -11,8 +11,9 @@ const ExtendBookingModal = ({ booking, onClose, onSuccess }) => {
         setLoading(true);
         setError("");
 
+        const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5050";
         try {
-            const { data } = await axios.patch(`http://localhost:5050/api/bookings/${booking._id}/extend`, {
+            const { data } = await axios.patch(`${API_URL}/api/bookings/${booking._id}/extend`, {
                 extraHours: Number(hours)
             });
             onSuccess(data.booking);
